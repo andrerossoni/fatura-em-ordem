@@ -4,19 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>Fatura em Ordem</title>
-<meta name="description" content="Organizador de fatura de cartão de crédito: lançamentos, parcelamento, estornos e limite.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%B3%3C/text%3E%3C/svg%3E">
+<title>Parcelas e Assinaturas</title>
+<meta name="description" content="Controle de compras parceladas e assinaturas mensais do cartão: quanto cai em cada fatura e quando cada coisa termina.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%85%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
+
+<!-- ============ entrar ============ -->
 <div class="scrim auth" id="authScrim" hidden>
   <form class="sheet auth-sheet" id="authForm" autocomplete="on">
     <div class="auth-rule"></div>
-    <h1 id="authTitle">Fatura em Ordem</h1>
+    <h1 id="authTitle">Parcelas e Assinaturas</h1>
     <p class="auth-sub" id="authSub">Digite a senha para abrir.</p>
 
     <div class="field" id="authEmailField">
@@ -45,6 +47,7 @@
   </form>
 </div>
 
+
 <div class="shell" id="app" hidden>
 
   <aside class="side">
@@ -54,227 +57,199 @@
     </div>
 
     <nav class="nav" aria-label="Seções">
-      <button class="nav-item is-on" data-view="painel" type="button">
-        <span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.4" y="2.4" width="5.8" height="5.8" rx="1.6"/><rect x="9.8" y="2.4" width="5.8" height="5.8" rx="1.6"/><rect x="2.4" y="9.8" width="5.8" height="5.8" rx="1.6"/><rect x="9.8" y="9.8" width="5.8" height="5.8" rx="1.6"/></svg></span>Painel
+      <button class="nav-item is-on" data-view="mes" type="button">
+        <span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.4" y="3.4" width="13.2" height="12.2" rx="2.2"/><path d="M2.4 7.3h13.2M6.2 1.8v3M11.8 1.8v3"/></svg></span>Este mês
       </button>
-      <button class="nav-item" data-view="lancamentos" type="button">
-        <span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.6h12M3 9h12M3 13.4h7.5"/></svg></span>Lançamentos
+      <button class="nav-item" data-view="tudo" type="button">
+        <span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.6h12M3 9h12M3 13.4h7.5"/></svg></span>Tudo que eu pago
         <span class="badge" id="navCount"></span>
-      </button>
-      <button class="nav-item" data-view="categorias" type="button">
-        <span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="6.2"/><path d="M9 2.8v6.2h6.2"/></svg></span>Categorias
       </button>
     </nav>
 
     <div class="side-foot">
       <div class="side-card">
-        <span class="lab">Fatura fecha em</span>
+        <span class="lab">Esta fatura fecha em</span>
         <strong id="sideDays">—</strong>
         <div class="side-track"><div class="side-fill" id="stripFill" style="width:0%"></div></div>
         <span class="side-meta"><span id="stripStart">—</span><span id="stripEnd">—</span></span>
       </div>
-      <button class="nav-item" id="btnConfig" type="button"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="2.5"/><path d="M9 1.5v2.2M9 14.3v2.2M16.5 9h-2.2M3.7 9H1.5M14.3 3.7l-1.6 1.6M5.3 12.7l-1.6 1.6M14.3 14.3l-1.6-1.6M5.3 5.3 3.7 3.7"/></svg></span>Ajustes</button>
-      <button class="nav-item" id="btnOut" type="button"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 13v1.8A1.7 1.7 0 0 1 8.8 16.5H4.2A1.7 1.7 0 0 1 2.5 14.8V3.2A1.7 1.7 0 0 1 4.2 1.5h4.6A1.7 1.7 0 0 1 10.5 3.2V5"/><path d="M15.5 9H7m8.5 0-2.6-2.6M15.5 9l-2.6 2.6"/></svg></span>Sair</button>
+      <button class="nav-item" id="btnConfig" type="button"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9" r="2.5"/><path d="M9 1.5v2.2M9 14.3v2.2M16.5 9h-2.2M3.7 9H1.5M14.3 3.7l-1.6 1.6M5.3 12.7l-1.6 1.6M14.3 14.3l-1.6-1.6M5.3 5.3 3.7 3.7"/></svg></span>Ajustes</button>
+      <button class="nav-item" id="btnOut" type="button"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 13v1.8A1.7 1.7 0 0 1 8.8 16.5H4.2A1.7 1.7 0 0 1 2.5 14.8V3.2A1.7 1.7 0 0 1 4.2 1.5h4.6A1.7 1.7 0 0 1 10.5 3.2V5"/><path d="M15.5 9H7m8.5 0-2.6-2.6M15.5 9l-2.6 2.6"/></svg></span>Sair</button>
     </div>
   </aside>
+
 
   <main class="main">
     <header class="topbar">
       <div class="topbar-l">
         <div class="topbar-title">
-          <h1 id="viewTitle">Painel</h1>
+          <h1 id="viewTitle">Este mês</h1>
           <span class="topbar-total" id="topbarTotal">R$ 0,00</span>
         </div>
         <p id="invDates">—</p>
       </div>
       <div class="topbar-r">
         <div class="cyc">
-          <button class="icon-btn" id="prevCycle" aria-label="Fatura anterior">‹</button>
+          <button class="icon-btn" id="prevCycle" aria-label="Fatura anterior" title="Mês anterior">‹</button>
           <span class="cyc-label" id="invLabel">Fatura</span>
-          <button class="icon-btn" id="nextCycle" aria-label="Próxima fatura">›</button>
+          <button class="icon-btn" id="nextCycle" aria-label="Próxima fatura" title="Próximo mês">›</button>
         </div>
-        <button class="btn tiny" id="goToday" type="button">Atual</button>
-        <button class="btn primary" id="btnNew" type="button">Novo lançamento</button>
+        <button class="btn tiny" id="goToday" type="button">Voltar para o mês atual</button>
+        <button class="btn add-inst" id="btnNewInst" type="button">+ Compra parcelada</button>
+        <button class="btn add-sub" id="btnNewSub" type="button">+ Assinatura</button>
       </div>
     </header>
 
-    <!-- ---------- painel ---------- -->
-    <section class="view" data-view="painel">
-      <div class="stats">
-        <article class="card stat">
-          <span class="stat-k"><i class="ico blue" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.8" y="3.6" width="14.4" height="10.8" rx="2.2"/><path d="M1.8 7.4h14.4"/></svg></i>Fatura atual</span>
-          <strong class="stat-v" id="invTotal">R$ 0,00</strong>
-          <span class="stat-note" id="invStatus">—</span>
-          <div class="ticks" id="tickInvoice"></div>
-        </article>
-        <article class="card stat">
-          <span class="stat-k"><i class="ico violet" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.4" y="3.4" width="13.2" height="12.2" rx="2.2"/><path d="M2.4 7.3h13.2M6.2 1.8v3M11.8 1.8v3"/></svg></i>Parcelas futuras</span>
-          <strong class="stat-v" id="statFuture">R$ 0,00</strong>
-          <span class="stat-note" id="statFutureNote">nada comprometido adiante</span>
-          <div class="ticks" id="tickFuture"></div>
-        </article>
-        <article class="card stat">
-          <span class="stat-k"><i class="ico green" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.6 13.4a6.4 6.4 0 1 1 12.8 0"/><path d="M9 13.4 12.1 9.6"/></svg></i>Limite disponível</span>
-          <strong class="stat-v" id="limFree">R$ 0</strong>
-          <span class="stat-note" id="limOf">de R$ 0</span>
-          <div class="ticks" id="tickLimit"></div>
-        </article>
-      </div>
+    <!-- ---------------- este mês ---------------- -->
+    <section class="view" data-view="mes">
 
-      <div class="grid-2">
-        <article class="card">
-          <div class="card-head">
-            <h2>Fatura de <span id="invMonth">—</span></h2>
-            <span class="pill" id="invPill">—</span>
+      <article class="card hero-card">
+        <div class="card-head">
+          <h2>Fatura de <span id="invMonth">—</span></h2>
+          <span class="pill" id="invPill">—</span>
+        </div>
+        <span class="hero-k">Você vai pagar</span>
+        <p class="hero" id="invHero">R$ 0,00</p>
+        <p class="hero-note" id="invStatus">—</p>
+        <div class="tiles">
+          <div class="tile t-inst">
+            <span class="k"><i class="swatch inst"></i>Parcelas de compras</span>
+            <span class="v" id="tileInst">R$ 0,00</span>
+            <span class="sub" id="tileInstSub">nenhuma parcela</span>
           </div>
-          <p class="hero" id="invHero">R$ 0,00</p>
-          <div class="tiles">
-            <div class="tile">
-              <span class="k">Compras</span>
-              <span class="v" id="tileSpend">R$ 0,00</span>
-              <span class="sub" id="tileSpendSub">nenhum lançamento</span>
-            </div>
-            <div class="tile">
-              <span class="k">Estornos</span>
-              <span class="v credit" id="tileCredit">R$ 0,00</span>
-              <span class="sub" id="tileCreditSub">nenhum crédito</span>
-            </div>
-            <div class="tile">
-              <span class="k">Parcelas anteriores</span>
-              <span class="v" id="tileCarried">R$ 0,00</span>
-              <span class="sub" id="tileCarriedSub">nada parcelado</span>
-            </div>
+          <div class="tile t-sub">
+            <span class="k"><i class="swatch sub"></i>Assinaturas</span>
+            <span class="v" id="tileSub">R$ 0,00</span>
+            <span class="sub" id="tileSubSub">nenhuma assinatura</span>
           </div>
-        </article>
-
-        <article class="card">
-          <div class="card-head">
-            <h2>Limite do cartão</h2>
-            <button class="btn tiny" id="btnLimit" type="button">Sincronizar</button>
-          </div>
-          <p class="hero sm" id="limBig">R$ 0</p>
-          <span class="meta" id="limSync">—</span>
-          <div class="meter" id="limMeter" role="img" aria-label="Composição do limite"></div>
-          <div class="legend" id="limLegend"></div>
-          <p class="note" id="limNote"></p>
-        </article>
-      </div>
+        </div>
+      </article>
 
       <article class="card">
         <div class="card-head">
-          <h2>Próximas faturas</h2>
-          <span class="meta" id="committedMeta"></span>
+          <h2>O que cai nesta fatura</h2>
+          <span class="meta" id="mesCount"></span>
+        </div>
+        <div id="mesList"></div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h2>Os próximos 12 meses</h2>
+          <span class="legend">
+            <span class="lg"><i class="swatch inst"></i>Parcelas</span>
+            <span class="lg"><i class="swatch sub"></i>Assinaturas</span>
+          </span>
         </div>
         <div class="chart"><div class="chart-inner" id="projChart"></div></div>
-        <p class="note" id="projNote">Cada barra soma o que já está lançado naquela fatura, incluindo as parcelas que ainda vão cair. Clique para abrir.</p>
+        <p class="note" id="projNote">Cada barra é o quanto você já deve naquele mês. Clique numa barra para abrir aquele mês.</p>
       </article>
+
     </section>
 
-    <!-- ---------- lançamentos ---------- -->
-    <section class="view" data-view="lancamentos" hidden>
-      <article class="card">
-        <div class="card-head">
-          <h2>Lançamentos da fatura</h2>
-          <span class="meta" id="entriesCount"></span>
-        </div>
-        <div id="entriesList"></div>
-      </article>
-    </section>
+    <!-- ---------------- tudo que eu pago ---------------- -->
+    <section class="view" data-view="tudo" hidden>
 
-    <!-- ---------- categorias ---------- -->
-    <section class="view" data-view="categorias" hidden>
+      <div class="stats">
+        <article class="card stat">
+          <span class="stat-k"><i class="swatch sub"></i>Assinaturas, todo mês</span>
+          <strong class="stat-v" id="sumSubs">R$ 0,00</strong>
+          <span class="stat-note" id="sumSubsNote">nenhuma assinatura ativa</span>
+        </article>
+        <article class="card stat">
+          <span class="stat-k"><i class="swatch inst"></i>Parcelas que ainda faltam</span>
+          <strong class="stat-v" id="sumInst">R$ 0,00</strong>
+          <span class="stat-note" id="sumInstNote">nenhuma compra parcelada</span>
+        </article>
+      </div>
+
       <article class="card">
         <div class="card-head">
-          <h2>Por categoria</h2>
-          <span class="meta" id="catMeta"></span>
+          <h2>Compras parceladas</h2>
+          <span class="meta" id="instMeta"></span>
         </div>
-        <div id="catList"></div>
+        <div id="instList"></div>
+        <details class="done-box" id="doneBox" hidden>
+          <summary><span class="cat-caret" aria-hidden="true"></span><span id="doneLabel">Compras já quitadas</span></summary>
+          <div id="doneList"></div>
+        </details>
       </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h2>Assinaturas</h2>
+          <span class="meta" id="subMeta"></span>
+        </div>
+        <div id="subList"></div>
+        <details class="done-box" id="subDoneBox" hidden>
+          <summary><span class="cat-caret" aria-hidden="true"></span><span id="subDoneLabel">Assinaturas canceladas</span></summary>
+          <div id="subDoneList"></div>
+        </details>
+      </article>
+
     </section>
   </main>
 </div>
 
-<!-- ============ lançamento ============ -->
+
+<!-- ============ nova / editar ============ -->
 <div class="scrim" id="entryScrim" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="entryTitle">
     <div class="sheet-head">
-      <h2 id="entryTitle">Nova compra no cartão</h2>
+      <h2 id="entryTitle">Nova compra parcelada</h2>
       <button class="close" id="entryClose" aria-label="Fechar">×</button>
     </div>
 
     <div class="field">
-      <label for="fAmount">Valor da parcela (R$)</label>
+      <span class="field-label">O que é?</span>
+      <div class="kind" role="radiogroup" aria-label="Tipo">
+        <button class="kind-opt" id="kindInst" type="button" role="radio" aria-checked="true">
+          <span class="kind-top"><i class="swatch inst"></i>Compra parcelada</span>
+          <span class="kind-sub">Você comprou uma vez e paga em algumas vezes. Um dia acaba.</span>
+        </button>
+        <button class="kind-opt" id="kindSub" type="button" role="radio" aria-checked="false">
+          <span class="kind-top"><i class="swatch sub"></i>Assinatura</span>
+          <span class="kind-sub">Cobra todo mês, sempre o mesmo valor, sem data para acabar.</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="fName" id="fNameLabel">Nome</label>
+      <input id="fName" type="text" autocomplete="off" maxlength="60" placeholder="Ex.: Geladeira">
+      <span class="hint" id="fNameHint">Escreva de um jeito que você reconheça depois.</span>
+    </div>
+
+    <div class="field">
+      <label for="fAmount" id="fAmountLabel">Valor de cada parcela</label>
       <input id="fAmount" class="money" type="text" inputmode="numeric" value="0,00" autocomplete="off">
     </div>
 
-    <div class="two">
-      <div class="field">
-        <label for="fDate">Data da compra</label>
-        <input id="fDate" type="date">
-      </div>
-      <div class="field">
-        <label for="fTime">Hora</label>
-        <input id="fTime" type="time">
-      </div>
-    </div>
-
-    <div class="field">
-      <label for="fCat">Categoria</label>
-      <div class="with-btn">
-        <select id="fCat"></select>
-        <button class="btn" id="fCatAdd" type="button" aria-label="Criar categoria">+</button>
-      </div>
-      <div class="add-cat" id="fCatNewWrap" hidden>
-        <input id="fCatNew" type="text" placeholder="Nome da nova categoria" autocomplete="off">
-        <button class="btn" id="fCatSave" type="button">Criar</button>
-      </div>
-    </div>
-
-    <div class="switch-row">
-      <span class="t">Estorno / crédito na fatura</span>
-      <button class="switch credit" id="fCredit" role="switch" aria-checked="false" aria-label="Estorno ou crédito na fatura"></button>
-    </div>
-
-    <div class="switch-row">
-      <span class="t">Parcelado</span>
-      <button class="switch" id="fInst" role="switch" aria-checked="false" aria-label="Parcelado"></button>
-    </div>
-
-    <div class="field" id="fInstWrap" hidden>
-      <label for="fInstN">Parcelas restantes</label>
+    <div class="field" id="fInstWrap">
+      <label for="fInstN">Em quantas vezes?</label>
       <input id="fInstN" type="number" min="2" max="72" step="1" value="2">
-      <span class="hint" id="fInstHint">Total lançado: 2 x R$ 0,00 = R$ 0,00</span>
     </div>
-
-    <div class="switch-row">
-      <span class="t">Pagamento recorrente</span>
-      <button class="switch" id="fRec" role="switch" aria-checked="false" aria-label="Pagamento recorrente"></button>
-    </div>
-    <span class="hint" id="fRecHint" hidden>Cobra todo mês, na mesma data, sem fim definido — como um parcelamento que não acaba.</span>
 
     <div class="field">
-      <label for="fNote">Observação</label>
-      <div class="note-wrap">
-        <textarea id="fNote" placeholder="Opcional" autocomplete="off"></textarea>
-        <div class="note-suggest" id="fNoteSuggest" hidden></div>
-      </div>
+      <label for="fCycle" id="fCycleLabel">A primeira parcela cai na fatura de</label>
+      <select id="fCycle"></select>
     </div>
 
-    <span class="hint" id="fWhere">—</span>
+    <div class="calc" id="fSummary"></div>
 
     <div class="sheet-foot">
       <button class="btn ghost spacer" id="entryCancel" type="button">Cancelar</button>
-      <button class="btn" id="entrySaveMore" type="button">Salvar e lançar outro</button>
-      <button class="btn primary" id="entrySave" type="button">Lançar</button>
+      <button class="btn primary" id="entrySave" type="button">Salvar</button>
     </div>
   </div>
 </div>
+
 
 <!-- ============ ajustes ============ -->
 <div class="scrim" id="cfgScrim" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="cfgTitle">
     <div class="sheet-head">
-      <h2 id="cfgTitle">Ajustes do cartão</h2>
+      <h2 id="cfgTitle">Ajustes</h2>
       <button class="close" id="cfgClose" aria-label="Fechar">×</button>
     </div>
 
@@ -285,11 +260,11 @@
 
     <div class="two">
       <div class="field">
-        <label for="cClose">Dia do fechamento</label>
+        <label for="cClose">Dia em que a fatura fecha</label>
         <input id="cClose" type="number" min="1" max="31" step="1">
       </div>
       <div class="field">
-        <label for="cDue">Dia do vencimento</label>
+        <label for="cDue">Dia em que você paga</label>
         <input id="cDue" type="number" min="1" max="31" step="1">
       </div>
     </div>
@@ -298,102 +273,55 @@
     <div class="divider"></div>
 
     <div class="field">
-      <span class="field-label">Categorias</span>
-      <div class="cat-manage" id="cfgCats"></div>
-      <div class="add-cat">
-        <input id="cCatNew" type="text" placeholder="Nova categoria" autocomplete="off">
-        <button class="btn" id="cCatAdd" type="button">Adicionar</button>
-      </div>
-      <span class="hint">Categorias em uso não podem ser removidas.</span>
-    </div>
-
-    <div class="divider"></div>
-
-    <div class="field">
-      <span class="field-label">Backup</span>
+      <span class="field-label">Cópia de segurança</span>
       <div class="two">
-        <button class="btn" id="btnExport" type="button">Exportar arquivo</button>
-        <button class="btn" id="btnImport" type="button">Importar dados</button>
+        <button class="btn" id="btnExport" type="button">Baixar meus dados</button>
+        <button class="btn" id="btnImport" type="button">Trazer de um arquivo</button>
       </div>
-      <span class="hint">Os dados já ficam salvos no Supabase. O arquivo serve como cópia extra e para trazer os lançamentos do artefato.</span>
+      <span class="hint">Tudo já fica salvo na nuvem. O arquivo é só uma cópia extra, caso você queira guardar ou mudar de conta.</span>
+      <button class="btn" id="btnOldBackup" type="button" hidden>Baixar os lançamentos antigos removidos</button>
     </div>
 
     <div class="sheet-foot">
       <button class="btn ghost spacer" id="cfgCancel" type="button">Cancelar</button>
-      <button class="btn primary" id="cfgSave" type="button">Salvar ajustes</button>
+      <button class="btn primary" id="cfgSave" type="button">Salvar</button>
     </div>
   </div>
 </div>
 
-<!-- ============ limite ============ -->
-<div class="scrim" id="limScrim" hidden>
-  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="limTitle">
-    <div class="sheet-head">
-      <h2 id="limTitle">Sincronizar limite</h2>
-      <button class="close" id="limClose" aria-label="Fechar">×</button>
-    </div>
-
-    <span class="hint">Copie os dois números do app do banco. Eles valem na íntegra — o app não soma nem desconta nada deles.</span>
-
-    <div class="field">
-      <label for="lTotal">Limite total do cartão</label>
-      <input id="lTotal" class="money" type="text" inputmode="numeric" value="0,00" autocomplete="off">
-    </div>
-
-    <div class="field">
-      <label for="lUsed">Limite consumido, segundo o banco</label>
-      <input id="lUsed" class="money" type="text" inputmode="numeric" value="0,00" autocomplete="off">
-    </div>
-
-    <div class="calc" id="lCalc"></div>
-
-    <div class="switch-row">
-      <span class="t">Meu banco não mostra os centavos</span>
-      <button class="switch" id="lRound" role="switch" aria-checked="true" aria-label="Banco não mostra centavos"></button>
-    </div>
-
-    <div class="sheet-foot">
-      <button class="btn ghost spacer" id="limCancel" type="button">Cancelar</button>
-      <button class="btn primary" id="limSave" type="button">Salvar</button>
-    </div>
-  </div>
-</div>
 
 <!-- ============ excluir ============ -->
 <div class="scrim" id="delScrim" hidden>
-  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="delTitle" style="max-width:460px">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="delTitle" style="max-width:470px">
     <div class="sheet-head">
-      <h2 id="delTitle">Excluir lançamento</h2>
+      <h2 id="delTitle">Apagar</h2>
       <button class="close" id="delClose" aria-label="Fechar">×</button>
     </div>
-    <p id="delBody" style="color:var(--ink-2);font-size:14px"></p>
-    <div class="sheet-foot">
+    <p class="del-body" id="delBody"></p>
+    <div class="sheet-foot" id="delFoot">
       <button class="btn ghost spacer" id="delCancel" type="button">Cancelar</button>
-      <button class="btn" id="delOnlyThis" type="button" hidden>Só este mês</button>
-      <button class="btn danger" id="delConfirm" type="button">Excluir</button>
+      <button class="btn" id="delOnlyThis" type="button" hidden>Só neste mês</button>
+      <button class="btn danger" id="delConfirm" type="button">Apagar</button>
     </div>
   </div>
 </div>
+
 
 <!-- ============ importar ============ -->
 <div class="scrim" id="impScrim" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="impTitle">
     <div class="sheet-head">
-      <h2 id="impTitle">Importar dados</h2>
+      <h2 id="impTitle">Trazer de um arquivo</h2>
       <button class="close" id="impClose" aria-label="Fechar">×</button>
     </div>
     <div class="field">
-      <label for="impFile">Arquivo exportado</label>
+      <label for="impFile">Escolha o arquivo que você baixou</label>
       <input id="impFile" type="file" accept="application/json,.json">
     </div>
-    <div class="field">
-      <label for="impText">Ou cole o conteúdo aqui</label>
-      <textarea id="impText" placeholder='{"entries":[ ... ]}' style="min-height:120px;font-family:var(--f-mono);font-size:12px"></textarea>
-    </div>
-    <span class="hint" id="impInfo">Cole aqui o arquivo que você exportou do artefato.</span>
+    <span class="hint" id="impInfo">Só entram compras parceladas e assinaturas. Nada é apagado: o que já está aqui continua.</span>
     <div class="sheet-foot">
       <button class="btn ghost spacer" id="impCancel" type="button">Cancelar</button>
-      <button class="btn primary" id="impGo" type="button">Importar</button>
+      <button class="btn primary" id="impGo" type="button">Trazer</button>
     </div>
   </div>
 </div>
@@ -401,6 +329,6 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <!-- a versão no endereço evita que o navegador sirva um app.js velho do cache -->
-<script type="module" src="./app.js?v=11"></script>
+<script type="module" src="./app.js?v=12"></script>
 </body>
 </html>
